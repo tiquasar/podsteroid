@@ -28,4 +28,26 @@ class ShellQuoteTest {
     fun `empty string becomes empty single quotes`() {
         assertEquals("''", ShellQuote.quote(""))
     }
+
+    @Test
+    fun `quotes glob metacharacters`() {
+        assertEquals("'nginx*'", ShellQuote.quote("nginx*"))
+        assertEquals("'a?b[c]'", ShellQuote.quote("a?b[c]"))
+    }
+
+    @Test
+    fun `quotes shell control operators and redirections`() {
+        assertEquals("'a;b|c&d'", ShellQuote.quote("a;b|c&d"))
+        assertEquals("'>out<in'", ShellQuote.quote(">out<in"))
+    }
+
+    @Test
+    fun `quotes tilde so it is not expanded`() {
+        assertEquals("'~/backup'", ShellQuote.quote("~/backup"))
+    }
+
+    @Test
+    fun `leaves image refs with colon and slash unquoted`() {
+        assertEquals("ghcr.io/acme/app:1.2", ShellQuote.quote("ghcr.io/acme/app:1.2"))
+    }
 }
