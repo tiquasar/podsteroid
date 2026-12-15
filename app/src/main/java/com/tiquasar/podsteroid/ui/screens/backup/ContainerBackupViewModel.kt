@@ -12,6 +12,7 @@ import com.tiquasar.podsteroid.engine.VmRegistry
 import com.tiquasar.podsteroid.engine.VmState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -19,6 +20,8 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 data class ContainerBackupUiState(
@@ -68,7 +71,12 @@ class ContainerBackupViewModel @Inject constructor(
     }
 
     fun refresh() {
-        _backupFiles.value = repository.listBackupFiles()
+        // Listing Downloads/Podsteroid/backups walks the directory and stats every
+        // archive. That is disk I/O, so keep it off the main thread — init and the
+        // screen's Refresh button both call this on the UI thread.
+        viewModelScope.launch {
+            _backupFiles.value = withContext(Dispatchers.IO) { repository.listBackupFiles() }
+        }
     }
 
     fun setContainerName(value: String) {
