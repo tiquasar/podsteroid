@@ -64,6 +64,10 @@ class ContainerBackupRepository @Inject constructor() {
             }
             ?.sortedByDescending { it.lastModifiedMs }
             ?: emptyList()
+
+    fun totalBackupSize(): Long {
+        return listBackupFiles().sumOf { it.sizeBytes }
+    }
     }
 
     fun formatSize(bytes: Long): String = when {
