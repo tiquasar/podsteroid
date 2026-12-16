@@ -154,6 +154,13 @@ class HostRequestDispatcherTest {
         assertTrue(dispatcher().handle("").startsWith("ERR "))
     }
 
+    @Test fun fwdListReturnsEmptyTableWhenNoRules() = runBlocking {
+        val resp = dispatcher().handle("FWD-LIST")
+        assertEquals("OK ", resp)
+        val table = HostProtocol.dec(resp.removePrefix("OK "))
+        assertEquals("", table)
+    }
+
     @Test fun openDecodesUrlAndDelegates() = runBlocking {
         var seen: String? = null
         val d = dispatcher(openUrl = { seen = it; HostProtocol.ok() })
