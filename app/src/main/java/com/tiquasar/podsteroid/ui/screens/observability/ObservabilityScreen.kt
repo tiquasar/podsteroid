@@ -47,7 +47,6 @@ fun ObservabilityScreen(
     windowSizeClass: WindowSizeClass,
     onNavigateBack: () -> Unit,
 ) {
-    val context = LocalContext.current
     Scaffold(
         topBar = {
             PodsteroidTopBar(
@@ -79,22 +78,18 @@ fun ObservabilityScreen(
                 CommandBlock(
                     label = stringResource(R.string.observability_running),
                     command = "podman ps -a --format 'table {{.Names}}\t{{.Status}}\t{{.Image}}'",
-                    onCopy = { copy(context, "podman ps -a") },
                 )
                 CommandBlock(
                     label = stringResource(R.string.observability_stats),
                     command = "podman stats --no-stream --format 'table {{.Name}}\t{{.CPUPerc}}\t{{.MemUsage}}'",
-                    onCopy = { copy(context, "podman stats --no-stream") },
                 )
                 CommandBlock(
                     label = stringResource(R.string.observability_logs),
                     command = "podman logs -f <container>",
-                    onCopy = { copy(context, "podman logs -f <container>") },
                 )
                 CommandBlock(
                     label = stringResource(R.string.observability_images),
                     command = "podman images",
-                    onCopy = { copy(context, "podman images") },
                 )
             }
         }
@@ -102,7 +97,8 @@ fun ObservabilityScreen(
 }
 
 @Composable
-private fun CommandBlock(label: String, command: String, onCopy: () -> Unit) {
+private fun CommandBlock(label: String, command: String) {
+    val context = LocalContext.current
     Column(modifier = Modifier.fillMaxWidth()) {
         Text(label, style = MaterialTheme.typography.labelMedium)
         Text(
@@ -113,7 +109,7 @@ private fun CommandBlock(label: String, command: String, onCopy: () -> Unit) {
                 .fillMaxWidth()
                 .padding(PodsteroidTokens.Spacing.SM),
         )
-        PodsteroidGhostButton(text = stringResource(R.string.cluster_copy), onClick = onCopy, modifier = Modifier.fillMaxWidth())
+        PodsteroidGhostButton(text = stringResource(R.string.cluster_copy), onClick = { copy(context, command) }, modifier = Modifier.fillMaxWidth())
     }
 }
 
