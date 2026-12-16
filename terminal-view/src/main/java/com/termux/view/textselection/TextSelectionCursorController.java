@@ -46,7 +46,7 @@ public class TextSelectionCursorController implements CursorController {
     public void show(MotionEvent event) {
         setInitialTextSelectionPosition(event);
         mStartHandle.positionAtCursor(mSelX1, mSelY1, true);
-        mEndHandle.positionAtCursor(mSelX2 + 1, mSelY2, true);
+        mEndHandle.positionAtCursor(mSelX2, mSelY2, true);
 
         setActionModeCallBacks();
         mShowStartTime = System.currentTimeMillis();
@@ -83,7 +83,7 @@ public class TextSelectionCursorController implements CursorController {
         if (!isActive()) return;
 
         mStartHandle.positionAtCursor(mSelX1, mSelY1, false);
-        mEndHandle.positionAtCursor(mSelX2 + 1, mSelY2, false);
+        mEndHandle.positionAtCursor(mSelX2, mSelY2, false);
 
         if (mActionMode != null) {
             mActionMode.invalidate();
