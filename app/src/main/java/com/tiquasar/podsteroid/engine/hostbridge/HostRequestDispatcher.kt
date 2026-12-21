@@ -100,6 +100,11 @@ class HostRequestDispatcher(
         if (p.size != 3) return HostProtocol.err("bad request")
         val host = p[1].toIntOrNull() ?: return HostProtocol.err("bad host port")
         val proto = p[2]
+        // Match FWD-ADD validation: a malformed removal should say so instead of
+        // falling through to a misleading "no such forward" for a rule that could
+        // never have been added in the first place.
+        if (host !in 1..65535) return HostProtocol.err("port out of range")
+        if (proto !in validProtocols) return HostProtocol.err("bad protocol")
         val existing = listForwards().firstOrNull { it.hostPort == host && it.protocol == proto }
             ?: return HostProtocol.err("no such forward")
         removeForward(existing)
