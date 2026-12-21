@@ -38,6 +38,17 @@ class PortForwardRepositoryTest {
     }
 
     @Test
+    fun `serialize keeps the three-field format for loopback only rules`() {
+        // loopbackOnly is intentionally not persisted: implicit VNC/audio rules
+        // are loopback at runtime, while the on-disk format stays the legacy
+        // protocol:host:guest triple. Adding a fourth field here would orphan
+        // every rule saved by earlier releases.
+        val rule = PortForwardRule(5922, 5900, "tcp", loopbackOnly = true)
+        assertEquals("tcp:5922:5900", rule.serialize())
+        assertEquals(PortForwardRule(5922, 5900, "tcp"), PortForwardRule.deserialize(rule.serialize()))
+    }
+
+    @Test
     fun `deserialize rejects unknown protocol`() {
         assertNull(PortForwardRule.deserialize("sctp:8080:80"))
     }
