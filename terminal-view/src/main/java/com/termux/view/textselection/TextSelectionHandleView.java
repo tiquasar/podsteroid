@@ -206,7 +206,9 @@ public class TextSelectionHandleView extends View {
         if (!mIsDragging && !force) {
             return;
         }
-        long millis = SystemClock.currentThreadTimeMillis();
+        // Uptime is the elapsed wall clock. Thread time only advances while the
+        // UI thread runs, so an idle gap between touches stretches this debounce.
+        long millis = SystemClock.uptimeMillis();
         if (millis - mLastTime < 50 && !force) {
             return;
         }
