@@ -68,19 +68,26 @@ fun RemoteTerminalDialog(
     // Distinguishes "still opening the channel" from "opened, but no output yet"
     // so we can show a spinner instead of a blank pane.
     var connecting by remember { mutableStateOf(true) }
+    // SshClient.shell delivers output from its reader thread, not the main
+    // thread. Compose snapshot state must only be mutated on the main thread.
+    val mainHandler = remember { android.os.Handler(android.os.Looper.getMainLooper()) }
 
     LaunchedEffect(Unit) {
         manager.shellToGuest(
             server = server,
             vm = vm,
             onData = { chunk ->
-                lines.add(TermLine(idGen.getAndIncrement(), chunk))
-                val overflow = lines.size - MAX_TERM_LINES
-                if (overflow > 0) lines.subList(0, overflow).clear()
+                mainHandler.post {
+                    lines.add(TermLine(idGen.getAndIncrement(), chunk))
+                    val overflow = lines.size - MAX_TERM_LINES
+                    if (overflow > 0) lines.subList(0, overflow).clear()
+                }
             },
             onClosed = {
-                session = null
-                connecting = false
+                mainHandler.post {
+                    session = null
+                    connecting = false
+                }
             },
         ).onSuccess {
             session = it
