@@ -12,6 +12,7 @@ package com.tiquasar.podsteroid.engine.hostbridge
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -21,12 +22,19 @@ class HeadlessModeManager @Inject constructor() {
     val active: StateFlow<Map<String, Boolean>> = _active.asStateFlow()
 
     fun setActive(vmId: String, value: Boolean) {
-        _active.value = if (value) _active.value + (vmId to true) else _active.value - vmId
+        // The guest bridge and the UI can write from different threads. update() is
+        // an atomic compare-and-set, so neither write can be lost.
+        _active.update { current ->
+            if (value) current + (vmId to true) else current - vmId
+        }
     }
 
     fun toggleActive(vmId: String) {
-        val current = isActive(vmId)
-        setActive(vmId, !current)
+        // Decide and apply in one update: a separate isActive() read could let two
+        // concurrent toggles both see the old value and collapse into one flip.
+        _active.update { current ->
+            if (current[vmId] == true) current - vmId else current + (vmId to true)
+        }
     }
 
     fun isActive(vmId: String): Boolean = _active.value[vmId] == true
