@@ -35,4 +35,26 @@ class HeadlessModeManagerTest {
         assertFalse(m.isActive("vm-a"))
         assertTrue(m.isActive("vm-b"))
     }
+
+    @Test fun toggleActiveFlipsOnlyTheRequestedVm() {
+        val m = HeadlessModeManager()
+        m.setActive("vm-b", true)
+
+        m.toggleActive("vm-a")
+        assertTrue(m.isActive("vm-a"))
+        assertTrue(m.isActive("vm-b"))
+
+        m.toggleActive("vm-a")
+        assertFalse(m.isActive("vm-a"))
+        assertTrue(m.isActive("vm-b"))
+    }
+
+    @Test fun toggleActiveOffRemovesTheVmFromTheMap() {
+        val m = HeadlessModeManager()
+        m.toggleActive("vm-a")
+        assertTrue(m.active.value["vm-a"] == true)
+
+        m.toggleActive("vm-a")
+        assertFalse(m.active.value.containsKey("vm-a"))
+    }
 }
