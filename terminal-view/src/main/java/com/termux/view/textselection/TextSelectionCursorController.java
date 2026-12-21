@@ -24,7 +24,7 @@ public class TextSelectionCursorController implements CursorController {
     private final TextSelectionHandleView mStartHandle, mEndHandle;
     private String mStoredSelectedText;
     private boolean mIsSelectingText = false;
-    private long mShowStartTime = System.currentTimeMillis();
+    private long mShowStartTime = System.nanoTime();
 
     private final int mHandleHeight;
     private int mSelX1 = -1, mSelX2 = -1, mSelY1 = -1, mSelY2 = -1;
@@ -49,7 +49,7 @@ public class TextSelectionCursorController implements CursorController {
         mEndHandle.positionAtCursor(mSelX2, mSelY2, true);
 
         setActionModeCallBacks();
-        mShowStartTime = System.currentTimeMillis();
+        mShowStartTime = System.nanoTime();
         mIsSelectingText = true;
     }
 
@@ -60,7 +60,7 @@ public class TextSelectionCursorController implements CursorController {
         // prevent hide calls right after a show call, like long pressing the down key
         // 300ms seems long enough that it wouldn't cause hide problems if action button
         // is quickly clicked after the show, otherwise decrease it
-        if (System.currentTimeMillis() - mShowStartTime < 300) {
+        if ((System.nanoTime() - mShowStartTime) / 1_000_000L < 300) {
             return false;
         }
 
