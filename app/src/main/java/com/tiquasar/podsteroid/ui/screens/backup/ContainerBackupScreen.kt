@@ -140,6 +140,7 @@ fun ContainerBackupScreen(
                             Toast.makeText(context, context.getString(R.string.container_backup_copied), Toast.LENGTH_SHORT).show()
                         }
                     },
+                    enabled = ui.imageRef.isNotBlank(),
                     modifier = Modifier.fillMaxWidth(),
                 )
 
