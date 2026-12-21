@@ -137,6 +137,23 @@ class HostRequestDispatcherTest {
         assertTrue(d.handle("FWD-REMOVE 8080 tcp").startsWith("ERR "))
     }
 
+    @Test fun fwdRemoveRejectsMalformedRuleBeforeLookup() = runBlocking {
+        // A malformed removal must say why it was rejected, not fall through to a
+        // misleading "no such forward" for a rule that could never have been added.
+        val rules = mutableListOf(PortForwardRule(8080, 80, "tcp"))
+        val d = dispatcher(rules = rules)
+
+        val badPort = d.handle("FWD-REMOVE 70000 tcp")
+        assertTrue(badPort.startsWith("ERR "))
+        assertEquals("port out of range", HostProtocol.dec(badPort.removePrefix("ERR ")))
+
+        val badProto = d.handle("FWD-REMOVE 8080 sctp")
+        assertTrue(badProto.startsWith("ERR "))
+        assertEquals("bad protocol", HostProtocol.dec(badProto.removePrefix("ERR ")))
+
+        assertEquals(listOf(PortForwardRule(8080, 80, "tcp")), rules)
+    }
+
     @Test fun fwdListReturnsBase64Table() = runBlocking {
         val rules = mutableListOf(PortForwardRule(8080, 80, "tcp"), PortForwardRule(9000, 90, "udp"))
         val resp = dispatcher(rules = rules).handle("FWD-LIST")
