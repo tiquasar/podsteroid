@@ -44,9 +44,12 @@ fun RemoteVmCreateDialog(
 ) {
     var name by remember { mutableStateOf("") }
     var guestDistro by remember { mutableStateOf(GuestDistro.ALPINE) }
-    var vcpus by remember { mutableStateOf(2) }
-    var memMb by remember { mutableStateOf(2048) }
-    var diskGb by remember { mutableStateOf(20) }
+    // Keep the raw text so clearing a field does not immediately snap it back
+    // to a default, which made it impossible to type a replacement value.
+    // Bounds and fallbacks are applied when Create is pressed.
+    var vcpusText by remember { mutableStateOf("2") }
+    var memMbText by remember { mutableStateOf("2048") }
+    var diskGbText by remember { mutableStateOf("20") }
     var ssh by remember { mutableStateOf(true) }
     var runtime by remember { mutableStateOf(ContainerRuntime.BOTH) }
     var tailscale by remember { mutableStateOf(true) }
@@ -71,9 +74,9 @@ fun RemoteVmCreateDialog(
                         FilterChip(selected = guestDistro == value, onClick = { guestDistro = value }, label = { Text(label) })
                     }
                 }
-                OutlinedTextField(value = vcpus.toString(), onValueChange = { vcpus = it.filter { c -> c.isDigit() }.toIntOrNull() ?: 1 }, label = { Text("vCPUs") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(value = memMb.toString(), onValueChange = { memMb = it.filter { c -> c.isDigit() }.toIntOrNull()?.coerceAtLeast(256) ?: 256 }, label = { Text("Memory (MB)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(value = diskGb.toString(), onValueChange = { diskGb = it.filter { c -> c.isDigit() }.toIntOrNull() ?: 20 }, label = { Text("Disk (GB)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = vcpusText, onValueChange = { vcpusText = it.filter { c -> c.isDigit() } }, label = { Text("vCPUs") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = memMbText, onValueChange = { memMbText = it.filter { c -> c.isDigit() } }, label = { Text("Memory (MB)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = diskGbText, onValueChange = { diskGbText = it.filter { c -> c.isDigit() } }, label = { Text("Disk (GB)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 Text("Container runtime", style = MaterialTheme.typography.bodyMedium)
                 Row(horizontalArrangement = Arrangement.spacedBy(PodsteroidTokens.Spacing.SM)) {
                     ServersViewModel.RUNTIME_OPTIONS.forEach { (value, label) ->
@@ -123,9 +126,9 @@ fun RemoteVmCreateDialog(
                         RemoteVmSpec(
                             name = name.trim().ifEmpty { "vm" },
                             guestDistro = guestDistro,
-                            vcpus = vcpus.coerceAtLeast(1),
-                            memMb = memMb.coerceAtLeast(256),
-                            diskGb = diskGb.coerceAtLeast(1),
+                            vcpus = vcpusText.toIntOrNull()?.coerceAtLeast(1) ?: 2,
+                            memMb = memMbText.toIntOrNull()?.coerceAtLeast(256) ?: 2048,
+                            diskGb = diskGbText.toIntOrNull()?.coerceAtLeast(1) ?: 20,
                             sshEnabled = ssh,
                             containerRuntime = runtime,
                             tailscaleEnabled = tailscale,
