@@ -3,6 +3,7 @@ package com.tiquasar.podsteroid.ui.screens.backup
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.tiquasar.podsteroid.data.repository.ContainerBackupFile
@@ -75,7 +76,11 @@ class ContainerBackupViewModel @Inject constructor(
         // archive. That is disk I/O, so keep it off the main thread — init and the
         // screen's Refresh button both call this on the UI thread.
         viewModelScope.launch {
-            _backupFiles.value = withContext(Dispatchers.IO) { repository.listBackupFiles() }
+            try {
+                _backupFiles.value = withContext(Dispatchers.IO) { repository.listBackupFiles() }
+            } catch (e: Exception) {
+                Log.w("ContainerBackupViewModel", "Failed to list backup files: ${e.message ?: "Unknown error"}")
+            }
         }
     }
 
