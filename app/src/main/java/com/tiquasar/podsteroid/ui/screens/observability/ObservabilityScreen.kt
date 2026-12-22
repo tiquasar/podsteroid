@@ -29,6 +29,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.windowsizeclass.WindowSizeClass
 import androidx.compose.runtime.Composable
+import kotlin.collections.Pair
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -75,22 +76,17 @@ fun ObservabilityScreen(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                CommandBlock(
-                    label = stringResource(R.string.observability_running),
-                    command = "podman ps -a --format 'table {{.Names}}\t{{.Status}}\t{{.Image}}'",
+
+                val observabilityCommands = listOf(
+                    Pair(stringResource(R.string.observability_running), "podman ps -a --format 'table {{.Names}}\t{{.Status}}\t{{.Image}}'"),
+                    Pair(stringResource(R.string.observability_stats), "podman stats --no-stream --format 'table {{.Name}}\t{{.CPUPerc}}\t{{.MemUsage}}'"),
+                    Pair(stringResource(R.string.observability_logs), "podman logs -f <container>"),
+                    Pair(stringResource(R.string.observability_images), "podman images"),
                 )
-                CommandBlock(
-                    label = stringResource(R.string.observability_stats),
-                    command = "podman stats --no-stream --format 'table {{.Name}}\t{{.CPUPerc}}\t{{.MemUsage}}'",
-                )
-                CommandBlock(
-                    label = stringResource(R.string.observability_logs),
-                    command = "podman logs -f <container>",
-                )
-                CommandBlock(
-                    label = stringResource(R.string.observability_images),
-                    command = "podman images",
-                )
+
+                observabilityCommands.forEach { pair ->
+                    CommandBlock(label = pair.first, command = pair.second)
+                }
             }
         }
     }
