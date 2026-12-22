@@ -8,7 +8,7 @@ import java.time.format.DateTimeFormatter
  * Used by the scheduled daily enhancement job.
  */
 fun ContainerStatsRepository.getDailyStats(): String {
-    val count = settingsRepository.getLastContainerCount() ?: 0
+    val count = readContainerCount()
     val date = LocalDate.now()
-    return "Daily container count: $count on ${date.format(DateTimeFormatter.ISO_DATE)}"
+    return if (count != null) "Daily container count: $count on ${date.format(DateTimeFormatter.ISO_DATE)}" else "Daily container count: 0 on ${date.format(DateTimeFormatter.ISO_DATE)}"
 }
