@@ -8,6 +8,7 @@
 package com.tiquasar.podsteroid.data.repository
 
 import android.os.Environment
+import android.util.Log
 import kotlinx.coroutines.Dispatchers
 import java.io.File
 import java.time.LocalDate
@@ -29,10 +30,15 @@ class ContainerStatsRepository @Inject constructor(
         val file = if (downloads != null && downloads.exists()) File(downloads, ContainerBackupRepository.BACKUP_SUBDIR, "container-count") else null
         return withContext(Dispatchers.IO) {
             if (file != null && file.exists() && file.isFile) {
-                val text = file.readText()
-                val parsed = text?.trim().toIntOrNull() ?: return null
-                settingsRepository.setLastContainerCount(parsed)
-                parsed
+                try {
+                    val text = file.readText()
+                    val parsed = text?.trim().toIntOrNull() ?: return null
+                    settingsRepository.setLastContainerCount(parsed)
+                    parsed
+                } catch (e: Exception) {
+                    Log.w("ContainerStatsRepository", "Failed to read container count from ${file}: ${e.message}")
+                    return null
+                }
             } else {
                 settingsRepository.getLastContainerCount()
             }
