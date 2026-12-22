@@ -27,16 +27,15 @@ class ContainerStatsRepository @Inject constructor(
     suspend fun readContainerCount(): Int? {
         val downloads = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
         val file = if (downloads != null && downloads.exists()) File(downloads, ContainerBackupRepository.BACKUP_SUBDIR, "container-count") else null
-        return if (file != null && file.isFile) {
-            withContext(Dispatchers.IO) {
+        return withContext(Dispatchers.IO) {
+            if (file != null && file.isFile) {
                 val text = file.readText()
                 val parsed = text?.trim().toIntOrNull() ?: return null
                 settingsRepository.setLastContainerCount(parsed)
                 parsed
+            } else {
+                settingsRepository.getLastContainerCount()
             }
-            parsed
-        } else {
-            settingsRepository.getLastContainerCount()
         }
     }
 }
