@@ -9,7 +9,6 @@ package com.tiquasar.podsteroid.data.repository
 
 import android.os.Environment
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import java.io.File
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -27,11 +26,13 @@ class ContainerStatsRepository @Inject constructor(
 
     suspend fun readContainerCount(): Int? {
         val file = statsFile()
-        val text = withContext(Dispatchers.IO) {
-            if (file.isFile) file.readText() else null
-        } ?: return settingsRepository.getLastContainerCount()
-        val parsed = text.trim().toIntOrNull() ?: return null
-        settingsRepository.setLastContainerCount(parsed)
-        return parsed
+        return withContext(Dispatchers.IO) {
+            val text = if (file.isFile) file.readText() else null
+            val parsed = text?.trim().toIntOrNull() ?: return null
+            val lastCount = settingsRepository.getLastContainerCount()
+            val result = if (parsed != null) parsed else lastCount
+            settingsRepository.setLastContainerCount(result)
+            result
+        }
     }
 }
