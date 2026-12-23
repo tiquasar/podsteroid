@@ -25,7 +25,7 @@ class HeadlessModeManager @Inject constructor() {
         // The guest bridge and the UI can write from different threads. update() is
         // an atomic compare-and-set, so neither write can be lost.
         _active.update { current ->
-            if (value) current + (vmId to true) else current - vmId
+            if (value) current[vmId] = true else current.remove(vmId)
         }
     }
 
@@ -33,7 +33,7 @@ class HeadlessModeManager @Inject constructor() {
         // Decide and apply in one update: a separate isActive() read could let two
         // concurrent toggles both see the old value and collapse into one flip.
         _active.update { current ->
-            if (current[vmId] == true) current - vmId else current + (vmId to true)
+            if (current[vmId] == true) current.remove(vmId) else current[vmId] = true
         }
     }
 
