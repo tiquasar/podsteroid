@@ -51,23 +51,30 @@ class ContainerBackupRepository @Inject constructor() {
 
     fun listBackupFiles(): List<ContainerBackupFile> {
         val dir = backupDirectory()
-        if (!dir.isDirectory) return emptyList()
-        return dir.listFiles()
-            ?.filter { it.isFile && (it.name.endsWith(".tar") || it.name.endsWith(".tar.gz")) }
-            ?.map { f ->
-                ContainerBackupFile(
-                    name = f.name,
-                    sizeBytes = f.length(),
-                    lastModifiedMs = f.lastModified(),
-                    absolutePath = f.absolutePath,
-                )
-            }
-            ?.sortedByDescending { it.lastModifiedMs }
-            ?: emptyList()
+        try {
+            if (!dir.isDirectory) return emptyList()
+            return dir.listFiles()
+                ?.filter { it.isFile && (it.name.endsWith(".tar") || it.name.endsWith(".tar.gz")) }
+                ?.map { f ->
+                    ContainerBackupFile(
+                        name = f.name,
+                        sizeBytes = f.length(),
+                        lastModifiedMs = f.lastModified(),
+                        absolutePath = f.absolutePath,
+                    )
+                }
+                ?.sortedByDescending { it.lastModifiedMs }
+                ?: emptyList()
+        } catch (e: Exception) {
+            // Disk I/O failures (missing or unreadable directory, permission errors, etc.)
+            // during automated daily listing must not propagate out of refresh() and leave
+            // _backupFiles.value untouched on the UI thread — show the "none" fallback instead.
+            return emptyList()
+        }
+    }
 
     fun totalBackupSize(): Long {
         return listBackupFiles().sumOf { it.sizeBytes }
-    }
     }
 
     fun formatSize(bytes: Long): String = when {
