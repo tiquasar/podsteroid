@@ -110,7 +110,9 @@ private fun CommandBlock(label: String, command: String) {
 }
 
 private fun copy(context: Context, text: String) {
-    val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-    cm.setPrimaryClip(ClipData.newPlainText("podsteroid-observability", text))
-    Toast.makeText(context, context.getString(R.string.observability_copied), Toast.LENGTH_SHORT).show()
+    val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+    if (cm != null) {
+        cm.setPrimaryClip(ClipData.newPlainText("podsteroid-observability", text))
+        Toast.makeText(context, context.getString(R.string.observability_copied), Toast.LENGTH_SHORT).show()
+    }
 }
