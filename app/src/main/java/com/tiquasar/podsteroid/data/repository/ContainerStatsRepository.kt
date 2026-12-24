@@ -22,12 +22,16 @@ class ContainerStatsRepository @Inject constructor(
 ) {
     fun statsFile(): File {
         val downloads = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
-        return File(File(downloads, ContainerBackupRepository.BACKUP_SUBDIR), "container-count")
+        if (downloads == null) {
+            return File.createFile("container-count")
+        }
+        val backupDir = File(downloads, ContainerBackupRepository.BACKUP_SUBDIR).absolutePath
+        return File(backupDir + "/container-count")
     }
 
     suspend fun readContainerCount(): Int? {
         val downloads = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
-        val file = if (downloads != null && downloads.exists()) File(downloads, ContainerBackupRepository.BACKUP_SUBDIR, "container-count") else null
+        val file: File? = if (downloads != null && downloads.exists()) File(downloads, ContainerBackupRepository.BACKUP_SUBDIR, "container-count") else null
         return withContext(Dispatchers.IO) {
             if (file != null && file.exists() && file.isFile) {
                 try {
