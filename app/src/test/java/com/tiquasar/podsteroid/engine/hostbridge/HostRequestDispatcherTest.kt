@@ -37,6 +37,7 @@ private fun dispatcher(
     power: suspend (String) -> String = { HostProtocol.ok() },
     setHeadless: suspend (String) -> String = { HostProtocol.ok() },
     addResult: AddRuleResult = AddRuleResult.ADDED,
+    onNetInfo: (HostProtocol.NetInfo) -> Unit = { _ -> },
 ) = HostRequestDispatcher(
     notifications = poster,
     addForward = { r ->
@@ -51,6 +52,7 @@ private fun dispatcher(
     openUrl = openUrl,
     power = power,
     setHeadless = setHeadless,
+    onNetInfo = onNetInfo,
 )
 
 class HostRequestDispatcherTest {
@@ -205,5 +207,32 @@ class HostRequestDispatcherTest {
         assertEquals("OK", d.handle("HEADLESS on"))
         assertEquals("on", seen)
         assertTrue(d.handle("HEADLESS sideways").startsWith("ERR "))
+    }
+
+    @Test fun pingRequiresNoExtraTokens() = runBlocking {
+        assertEquals("PONG", dispatcher().handle("PING"))
+        assertTrue(dispatcher().handle("PING junk").startsWith("ERR "))
+    }
+
+    @Test fun fwdListRequiresNoExtraTokens() = runBlocking {
+        assertTrue(dispatcher().handle("FWD-LIST junk").startsWith("ERR "))
+    }
+
+    @Test fun netinfoRequiresExactlyVmIdAndJson() = runBlocking {
+        val d = dispatcher()
+        assertTrue(d.handle("NETINFO").startsWith("ERR "))
+        assertTrue(d.handle("NETINFO vmId").startsWith("ERR "))
+        val extra = d.handle("NETINFO vmId ${HostProtocol.enc("{}")} junk")
+        assertTrue(extra.startsWith("ERR "))
+        assertEquals("bad request", HostProtocol.dec(extra.removePrefix("ERR ")))
+    }
+
+    @Test fun netinfoAcceptsVmIdAndJsonOnly() = runBlocking {
+        var seen: HostProtocol.NetInfo? = null
+        val d = dispatcher(onNetInfo = { info -> seen = info })
+        val resp = d.handle("NETINFO local ${HostProtocol.enc("{\"tailscaleIp\":\"100.64.0.1\"}")}")
+        assertEquals("OK", resp)
+        assertEquals("local", seen?.vmId)
+        assertEquals("100.64.0.1", seen?.tailscaleIp)
     }
 }
