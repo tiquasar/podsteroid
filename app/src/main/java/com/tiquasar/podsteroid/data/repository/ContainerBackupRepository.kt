@@ -39,6 +39,8 @@ class ContainerBackupRepository @Inject constructor() {
         else "/var/backups/podsteroid"
 
     fun isDownloadsReachable(): Boolean {
+        val downloads = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
+        if (downloads == null) return false
         val dir = backupDirectory()
         // Create Downloads/Podsteroid/backups if absent: the app holds All-files
         // access whenever Downloads sharing is on, so a successful mkdirs both
