@@ -13,6 +13,7 @@ import com.tiquasar.podsteroid.engine.VmRegistry
 import com.tiquasar.podsteroid.engine.VmState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -78,6 +79,9 @@ class ContainerBackupViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 _backupFiles.value = withContext(Dispatchers.IO) { repository.listBackupFiles() }
+            } catch (e: CancellationException) {
+                Log.w("ContainerBackupViewModel", "Refresh cancelled: ${e.message}")
+                throw e
             } catch (e: Exception) {
                 Log.w("ContainerBackupViewModel", "Failed to list backup files: ${e.message ?: "Unknown error"}")
             }
