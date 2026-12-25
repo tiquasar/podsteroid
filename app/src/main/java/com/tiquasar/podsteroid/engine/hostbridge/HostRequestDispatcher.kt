@@ -40,12 +40,12 @@ class HostRequestDispatcher(
                 "NOTIFY" -> handleNotify(parts)
                 "FWD-ADD" -> handleFwdAdd(parts)
                 "FWD-REMOVE" -> handleFwdRemove(parts)
-                "FWD-LIST" -> handleFwdList()
+                "FWD-LIST" -> handleFwdList(parts)
                 "OPEN" -> handleOpen(parts)
                 "POWER" -> handlePower(parts)
                 "HEADLESS" -> handleHeadless(parts)
                 "NETINFO" -> handleNetInfo(parts)
-                "PING" -> "PONG"
+                "PING" -> if (parts.size != 1) HostProtocol.err("bad request") else "PONG"
                 else -> HostProtocol.err("bad request")
             }
         } catch (e: CancellationException) {
@@ -111,7 +111,8 @@ class HostRequestDispatcher(
         return HostProtocol.ok()
     }
 
-    private suspend fun handleFwdList(): String {
+    private suspend fun handleFwdList(p: List<String>): String {
+        if (p.size != 1) return HostProtocol.err("bad request")
         val table = listForwards().joinToString("\n") { "${it.hostPort} ${it.guestPort} ${it.protocol}" }
         return HostProtocol.ok(HostProtocol.enc(table))
     }
@@ -140,6 +141,7 @@ class HostRequestDispatcher(
 
     // NETINFO <vmId> <b64json>
     private fun handleNetInfo(p: List<String>): String {
+        if (p.size != 3) return HostProtocol.err("bad request")
         val info = HostProtocol.parseNetInfo(p) ?: return HostProtocol.err("bad netinfo")
         onNetInfo(info)
         return HostProtocol.ok()
