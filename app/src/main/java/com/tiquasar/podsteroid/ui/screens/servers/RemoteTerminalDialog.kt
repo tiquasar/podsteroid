@@ -29,7 +29,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
+import com.tiquasar.podsteroid.R
 import com.tiquasar.podsteroid.remote.RemoteServer
 import com.tiquasar.podsteroid.remote.RemoteServerManager
 import com.tiquasar.podsteroid.remote.RemoteVm
@@ -123,12 +125,16 @@ fun RemoteTerminalDialog(
             .padding(PodsteroidTokens.Spacing.SM),
     ) {
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text("${vm.name} (${vm.tailscaleIp ?: vm.guestIp})", style = MaterialTheme.typography.titleMedium)
+            val peer = vm.tailscaleIp ?: vm.guestIp
+            Text(
+                if (peer == null) vm.name else "${vm.name} ($peer)",
+                style = MaterialTheme.typography.titleMedium,
+            )
             TextButton(onClick = {
                 session?.close()
                 session = null
                 onDismiss()
-            }) { Text("Close") }
+            }) { Text(stringResource(R.string.close)) }
         }
 
         if (connecting) {
@@ -139,13 +145,15 @@ fun RemoteTerminalDialog(
                 CircularProgressIndicator()
             }
         } else {
-            if (error != null && session == null) {
-                Text(
-                    "Connection failed: $error",
-                    // Was Color.Red, which does not adapt to the theme and is
-                    // near-unreadable on some dark surfaces.
-                    color = MaterialTheme.colorScheme.error,
-                )
+            error?.let { message ->
+                if (session == null) {
+                    Text(
+                        stringResource(R.string.remote_terminal_connection_failed, message),
+                        // Was Color.Red, which does not adapt to the theme and is
+                        // near-unreadable on some dark surfaces.
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
             }
             LazyColumn(state = lazyState, modifier = Modifier.fillMaxWidth().weight(1f)) {
                 items(lines, key = { it.id }) { line ->
@@ -162,7 +170,7 @@ fun RemoteTerminalDialog(
             value = input,
             onValueChange = { input = it },
             modifier = Modifier.fillMaxWidth(),
-            label = { Text("command") },
+            label = { Text(stringResource(R.string.remote_terminal_command)) },
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
             keyboardActions = KeyboardActions(onSend = {
                 session?.send(input)
@@ -177,6 +185,6 @@ fun RemoteTerminalDialog(
             modifier = Modifier.fillMaxWidth(),
             // Sending to a null session silently dropped the input.
             enabled = session != null && input.isNotBlank(),
-        ) { Text("Send") }
+        ) { Text(stringResource(R.string.remote_terminal_send)) }
     }
 }

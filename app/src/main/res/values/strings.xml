@@ -413,4 +413,9 @@
     <string name="guest_distro_summary">Alpine (musl, ~lightest) or Debian (minbase + OpenRC). Each boots its own bundled rootfs.</string>
     <string name="distro_alpine">Alpine</string>
     <string name="distro_debian">Debian</string>
+
+    <!-- Remote terminal dialog -->
+    <string name="remote_terminal_command">Command</string>
+    <string name="remote_terminal_send">Send</string>
+    <string name="remote_terminal_connection_failed">Connection failed: %1$s</string>
 </resources>
