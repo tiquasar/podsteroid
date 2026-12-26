@@ -33,7 +33,10 @@ class RemoteServerRepository @Inject constructor(
     @ApplicationContext private val context: Context,
 ) {
     private val data = context.remoteServersDataStore
-    private val key = stringPreferencesKey("servers")
+
+    companion object {
+        val key = stringPreferencesKey("servers")
+    }
 
     val servers: Flow<List<RemoteServer>> = data.data
         .catch { e -> if (e is IOException) emit(emptyPreferences()) else throw e }

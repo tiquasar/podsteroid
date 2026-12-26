@@ -118,7 +118,9 @@ private fun comparePrerelease(a: String, b: String): Int {
 class UpdateRepository @Inject constructor(
     @ApplicationContext private val context: Context,
 ) {
-    private val dismissedKey = stringPreferencesKey("dismissed_update_version")
+    companion object {
+        val dismissedKey = stringPreferencesKey("dismissed_update_version")
+    }
 
     suspend fun checkForUpdate(currentVersion: String): UpdateInfo? = withContext(Dispatchers.IO) {
         // Update checks are disabled.

@@ -6,6 +6,8 @@
  */
 package com.tiquasar.podsteroid.data.repository
 
+import com.tiquasar.podsteroid.remote.RemoteServerRepository
+import com.tiquasar.podsteroid.remote.RemoteVmRepository
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -71,10 +73,17 @@ class DataStoreKeyContractTest {
         SettingsRepository.KEY_X11_SHOW_EXTRA_KEYS.name to "x11_show_extra_keys",
         SettingsRepository.KEY_X11_DPI.name to "x11_dpi",
         SettingsRepository.KEY_LANGUAGE.name to "language",
+        VmRepository.KEY_SELECTED_ID.name to "selected_vm_id",
+        VmRepository.KEY_DEFS.name to "vm_definitions",
+        VmRepository.KEY_SEEDED.name to "vms_seeded",
+        PortForwardRepository.KEY_PORT_FORWARDS.name to "port_forwards",
+        UpdateRepository.dismissedKey.name to "dismissed_update_version",
+        RemoteVmRepository.key.name to "vms",
+        RemoteServerRepository.key.name to "servers",
     )
 
     @Test
-    fun `persisted settings key names are unchanged`() {
+    fun `persisted data store key names are unchanged`() {
         contract.forEach { (actual, expected) ->
             assertEquals(
                 "DataStore key literal changed; a rename without a migration loses this setting",
@@ -89,7 +98,7 @@ class DataStoreKeyContractTest {
      * which surfaces as intermittent setting loss rather than as a bug here.
      */
     @Test
-    fun `persisted settings key names are unique`() {
+    fun `persisted data store key names are unique`() {
         val names = contract.map { it.first }
         assertEquals(
             "two DataStore keys share a literal; the later write clobbers the earlier",

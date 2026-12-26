@@ -34,7 +34,10 @@ class RemoteVmRepository @Inject constructor(
     @ApplicationContext private val context: Context,
 ) {
     private val data = context.remoteVmsDataStore
-    private val key = stringPreferencesKey("vms")
+
+    companion object {
+        val key = stringPreferencesKey("vms")
+    }
 
     val vms: Flow<List<RemoteVm>> = data.data
         .catch { e -> if (e is IOException) emit(emptyPreferences()) else throw e }
