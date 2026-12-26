@@ -10,6 +10,7 @@ package com.tiquasar.podsteroid.data.repository
 import android.os.Environment
 import android.util.Log
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.io.File
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -22,26 +23,23 @@ class ContainerStatsRepository @Inject constructor(
 ) {
     fun statsFile(): File {
         val downloads = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
-        if (downloads == null) {
-            return File.createFile("container-count")
-        }
-        val backupDir = File(downloads, ContainerBackupRepository.BACKUP_SUBDIR).absolutePath
-        return File(backupDir + "/container-count")
+            ?: Environment.getExternalStorageDirectory()
+        return File(File(downloads, ContainerBackupRepository.BACKUP_SUBDIR), "container-count")
     }
 
     suspend fun readContainerCount(): Int? {
         val downloads = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
-        val file: File? = if (downloads != null && downloads.exists()) File(downloads, ContainerBackupRepository.BACKUP_SUBDIR, "container-count") else null
+        val file = if (downloads != null && downloads.exists()) statsFile() else null
         return withContext(Dispatchers.IO) {
             if (file != null && file.exists() && file.isFile) {
                 try {
-                    val text = file.readText()
-                    val parsed = text?.trim().toIntOrNull() ?: return null
+                    val text = file.readText().trim()
+                    val parsed = text.toIntOrNull() ?: return@withContext null
                     settingsRepository.setLastContainerCount(parsed)
                     parsed
                 } catch (e: Exception) {
-                    Log.w("ContainerStatsRepository", "Failed to read container count from ${file}: ${e.message}")
-                    return null
+                    Log.w("ContainerStatsRepository", "Failed to read container count from $file: ${e.message}")
+                    return@withContext null
                 }
             } else {
                 settingsRepository.getLastContainerCount()
