@@ -116,7 +116,7 @@ class PortForwardRepository @Inject constructor(
     @ApplicationContext private val context: Context,
 ) {
     companion object {
-        private val KEY_PORT_FORWARDS = stringSetPreferencesKey("port_forwards")
+        val KEY_PORT_FORWARDS = stringSetPreferencesKey("port_forwards")
 
         /**
          * Host ports owned by the implicit, loopback-bound X11 display/audio

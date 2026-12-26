@@ -42,9 +42,9 @@ class VmRepository @Inject constructor(
     private val portForwardRepository: PortForwardRepository,
 ) {
     companion object {
-        private val KEY_SELECTED_ID = stringPreferencesKey("selected_vm_id")
-        private val KEY_DEFS = stringPreferencesKey("vm_definitions")
-        private val KEY_SEEDED = booleanPreferencesKey("vms_seeded")
+        val KEY_SELECTED_ID = stringPreferencesKey("selected_vm_id")
+        val KEY_DEFS = stringPreferencesKey("vm_definitions")
+        val KEY_SEEDED = booleanPreferencesKey("vms_seeded")
 
         /** Legacy/default VM keeps id "default" so its filesDir root paths survive. */
         const val DEFAULT_VM_ID = "default"
