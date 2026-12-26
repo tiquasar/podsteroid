@@ -94,6 +94,22 @@ class PortForwardRepositoryTest {
         assertNull(PortForwardRule.deserialize("tcp:8080:80:extra"))
     }
 
+    @Test
+    fun `deserialize rejects empty string`() {
+        assertNull(PortForwardRule.deserialize(""))
+    }
+
+    @Test
+    fun `deserialize rejects non-numeric ports`() {
+        assertNull(PortForwardRule.deserialize("tcp:abc:80"))
+        assertNull(PortForwardRule.deserialize("tcp:8080:abc"))
+    }
+
+    @Test
+    fun `deserialize rejects protocol with stray whitespace`() {
+        assertNull(PortForwardRule.deserialize(" tcp:8080:80"))
+    }
+
     // ------------------------------------------------------------------
     // (hostPort, protocol) dedup helper
     // ------------------------------------------------------------------
