@@ -29,6 +29,8 @@ public class ControlSequenceIntroducerTest extends TerminalTestCase {
 		withTerminalSized(13, 2).enterString("abcdefghijkl\b\b\b\b\b\033[1X").assertLinesAre("abcdefg ijkl ", "             ");
 		withTerminalSized(13, 2).enterString("abcdefghijkl\b\b\b\b\b\033[2X").assertLinesAre("abcdefg  jkl ", "             ");
 		withTerminalSized(13, 2).enterString("abcdefghijkl\b\b\b\b\b\033[20X").assertLinesAre("abcdefg      ", "             ");
+		// Parameter 0 is treated as default (1).
+		withTerminalSized(13, 2).enterString("abcdefghijkl\b\b\b\b\b\033[0X").assertLinesAre("abcdefg ijkl ", "             ");
 	}
 
 	/** CSI Pm m  Set SGR parameter(s) from semicolon-separated list Pm. */
