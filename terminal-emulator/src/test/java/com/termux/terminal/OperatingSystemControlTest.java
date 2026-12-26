@@ -86,6 +86,14 @@ public class OperatingSystemControlTest extends TerminalTestCase {
 		assertEquals("InitialTitle", mTerminal.getTitle());
 	}
 
+	public void testSetTitleWithStringTerminator() throws Exception {
+		withTerminalSized(10, 10);
+		enterString("\033]0;Hello ST\033\\");
+		assertEquals("Hello ST", mTerminal.getTitle());
+		enterString("\033]2;Updated ST\033\\");
+		assertEquals("Updated ST", mTerminal.getTitle());
+	}
+
 	public void testSetColor() throws Exception {
 		// "OSC 4; $INDEX; $COLORSPEC BEL" => Change color $INDEX to the color specified by $COLORSPEC.
 		withTerminalSized(4, 4).enterString("\033]4;5;#00FF00\007");
