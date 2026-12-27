@@ -105,14 +105,24 @@ private fun CommandBlock(label: String, command: String) {
                 .fillMaxWidth()
                 .padding(PodsteroidTokens.Spacing.SM),
         )
-        PodsteroidGhostButton(text = stringResource(R.string.cluster_copy), onClick = { copy(context, command) }, modifier = Modifier.fillMaxWidth())
+        PodsteroidGhostButton(
+            text = stringResource(R.string.cluster_copy),
+            onClick = {
+                if (copy(context, command)) {
+                    Toast.makeText(context, context.getString(R.string.observability_copied), Toast.LENGTH_SHORT).show()
+                }
+            },
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
 }
 
-private fun copy(context: Context, text: String) {
-    val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-    if (cm != null) {
+private fun copy(context: Context, text: String): Boolean {
+    val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return false
+    return try {
         cm.setPrimaryClip(ClipData.newPlainText("podsteroid-observability", text))
-        Toast.makeText(context, context.getString(R.string.observability_copied), Toast.LENGTH_SHORT).show()
+        true
+    } catch (_: Exception) {
+        false
     }
 }
