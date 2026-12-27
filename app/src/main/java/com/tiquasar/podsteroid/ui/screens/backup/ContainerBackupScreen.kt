@@ -148,16 +148,18 @@ fun ContainerBackupScreen(
                 PodsteroidGhostButton(
                     text = stringResource(R.string.container_backup_copy_list),
                     onClick = {
-                        viewModel.copyListCommand()
-                        Toast.makeText(context, context.getString(R.string.container_backup_copied), Toast.LENGTH_SHORT).show()
+                        if (viewModel.copyListCommand()) {
+                            Toast.makeText(context, context.getString(R.string.container_backup_copied), Toast.LENGTH_SHORT).show()
+                        }
                     },
                     modifier = Modifier.fillMaxWidth(),
                 )
                 PodsteroidGhostButton(
                     text = stringResource(R.string.container_backup_copy_all),
                     onClick = {
-                        viewModel.copyAllCommand()
-                        Toast.makeText(context, context.getString(R.string.container_backup_copied), Toast.LENGTH_SHORT).show()
+                        if (viewModel.copyAllCommand()) {
+                            Toast.makeText(context, context.getString(R.string.container_backup_copied), Toast.LENGTH_SHORT).show()
+                        }
                     },
                     modifier = Modifier.fillMaxWidth(),
                 )

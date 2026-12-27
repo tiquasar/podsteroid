@@ -99,31 +99,34 @@ class ContainerBackupViewModel @Inject constructor(
     fun copyExportCommand(): Boolean {
         val name = _containerName.value.trim()
         if (name.isEmpty()) return false
-        copyToClipboard(repository.exportCommand(name))
-        return true
+        return copyToClipboard(repository.exportCommand(name))
     }
 
     fun copySaveCommand(): Boolean {
         val ref = _imageRef.value.trim()
         if (ref.isEmpty()) return false
-        copyToClipboard(repository.saveImageCommand(ref))
-        return true
+        return copyToClipboard(repository.saveImageCommand(ref))
     }
 
-    fun copyListCommand() {
-        copyToClipboard(repository.listCommand())
+    fun copyListCommand(): Boolean {
+        return copyToClipboard(repository.listCommand())
     }
 
-    fun copyAllCommand() {
-        copyToClipboard("podsteroid-backup all")
+    fun copyAllCommand(): Boolean {
+        return copyToClipboard("podsteroid-backup all")
     }
 
     fun formatSize(bytes: Long): String = repository.formatSize(bytes)
 
     fun formatDate(ms: Long): String = repository.formatDate(ms)
 
-    private fun copyToClipboard(text: String) {
-        val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-        cm.setPrimaryClip(ClipData.newPlainText("podsteroid-backup", text))
+    private fun copyToClipboard(text: String): Boolean {
+        val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return false
+        return try {
+            cm.setPrimaryClip(ClipData.newPlainText("podsteroid-backup", text))
+            true
+        } catch (_: Exception) {
+            false
+        }
     }
 }
