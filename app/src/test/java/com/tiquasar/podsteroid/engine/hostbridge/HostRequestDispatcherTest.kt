@@ -173,6 +173,13 @@ class HostRequestDispatcherTest {
         assertTrue(dispatcher().handle("").startsWith("ERR "))
     }
 
+    @Test fun whitespaceAroundTokensIsTolerated() = runBlocking {
+        val rules = mutableListOf<PortForwardRule>()
+        val d = dispatcher(rules = rules)
+        assertEquals("OK", d.handle("  FWD-ADD   8080   80   tcp  "))
+        assertEquals(listOf(PortForwardRule(8080, 80, "tcp")), rules)
+    }
+
     @Test fun fwdListReturnsEmptyTableWhenNoRules() = runBlocking {
         val resp = dispatcher().handle("FWD-LIST")
         assertEquals("OK ", resp)
