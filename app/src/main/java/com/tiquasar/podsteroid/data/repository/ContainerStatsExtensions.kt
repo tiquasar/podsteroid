@@ -1,7 +1,7 @@
 package com.tiquasar.podsteroid.data.repository
 
 import android.util.Log
-import kotlinx.coroutines.sync.CancellationException
+import kotlinx.coroutines.CancellationException
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
@@ -19,5 +19,9 @@ suspend fun ContainerStatsRepository.getDailyStats(): String {
         Log.w("ContainerStatsRepository", "Failed to read container count: ${e.message ?: \"Unknown error\"}")
     }
     val date = LocalDate.now()
-    return if (count != null) "Daily container count: $count on ${date.format(DateTimeFormatter.ISO_DATE)}" else "Daily container count: 0 on ${date.format(DateTimeFormatter.ISO_DATE)}"
+    return if (count != null) {
+        "Daily container count: $count on ${date.format(DateTimeFormatter.ISO_DATE)}"
+    } else {
+        "Daily container count: unavailable on ${date.format(DateTimeFormatter.ISO_DATE)}"
+    }
 }
