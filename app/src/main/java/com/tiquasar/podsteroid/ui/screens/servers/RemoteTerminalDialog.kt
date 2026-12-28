@@ -173,8 +173,11 @@ fun RemoteTerminalDialog(
             label = { Text(stringResource(R.string.remote_terminal_command)) },
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
             keyboardActions = KeyboardActions(onSend = {
-                session?.send(input)
-                input = ""
+                val currentSession = session
+                if (currentSession != null && input.isNotBlank()) {
+                    currentSession.send(input)
+                    input = ""
+                }
             }),
         )
         Button(
