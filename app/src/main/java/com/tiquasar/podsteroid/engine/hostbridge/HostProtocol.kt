@@ -10,6 +10,7 @@
 package com.tiquasar.podsteroid.engine.hostbridge
 
 import java.util.Base64
+import java.util.concurrent.ConcurrentHashMap
 
 object HostProtocol {
     const val PRIO_LOW = "low"
@@ -32,7 +33,8 @@ object HostProtocol {
      *  fleet collector registers here so the dispatcher can route pushes without
      *  a hard dependency on the fleet code. */
     object NetInfoRegistry {
-        private val sinks = mutableMapOf<String, (NetInfo) -> Unit>()
+        // Accessed from the host-bridge server thread and VM/UI lifecycle threads.
+        private val sinks = ConcurrentHashMap<String, (NetInfo) -> Unit>()
         fun register(vmId: String, sink: (NetInfo) -> Unit) { sinks[vmId] = sink }
         fun unregister(vmId: String) { sinks.remove(vmId) }
         fun dispatch(info: NetInfo) { sinks[info.vmId]?.invoke(info) }
