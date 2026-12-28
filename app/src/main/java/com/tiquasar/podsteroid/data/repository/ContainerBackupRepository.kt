@@ -52,10 +52,10 @@ class ContainerBackupRepository @Inject constructor() {
     }
 
     fun listBackupFiles(): List<ContainerBackupFile> {
-        val dir = backupDirectory()
-        try {
+        return try {
+            val dir = backupDirectory()
             if (!dir.isDirectory) return emptyList()
-            return dir.listFiles()
+            dir.listFiles()
                 ?.filter { it.isFile && (it.name.endsWith(".tar") || it.name.endsWith(".tar.gz")) }
                 ?.map { f ->
                     ContainerBackupFile(
