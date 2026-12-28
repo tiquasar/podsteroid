@@ -158,6 +158,25 @@ class PortForwardRepositoryTest {
         assertEquals(setOf(newRule.serialize()), result)
     }
 
+    @Test
+    fun `deduplicateByKey drops malformed entries while adding valid rule`() {
+        val existing = setOf(
+            PortForwardRule(9922, 22, "tcp").serialize(),
+            "garbage",
+            "tcp:not-a-port:80",
+            "udp:70000:1",
+        )
+        val newRule = PortForwardRule(8080, 80, "tcp")
+        val result = deduplicatePortForwards(existing, newRule)
+        assertEquals(
+            setOf(
+                PortForwardRule(9922, 22, "tcp").serialize(),
+                newRule.serialize(),
+            ),
+            result,
+        )
+    }
+
     // ------------------------------------------------------------------
     // table size limit
     //
@@ -197,5 +216,15 @@ class PortForwardRepositoryTest {
         // must be refused at the limit rather than silently overwriting the tcp one.
         val existing = tableOf(MAX_PORT_FORWARD_RULES)
         assertEquals(true, portForwardTableIsFull(existing, PortForwardRule(20001, 20001, "udp")))
+    }
+
+    @Test
+    fun `malformed entries do not count toward the table limit`() {
+        val existing = tableOf(MAX_PORT_FORWARD_RULES - 1) + setOf("garbage", "tcp:bad:1")
+        assertEquals(false, portForwardTableIsFull(existing, PortForwardRule(9000, 9000)))
+        val result = deduplicatePortForwards(existing, PortForwardRule(9000, 9000))
+        assertEquals(MAX_PORT_FORWARD_RULES, result.size)
+        assert(PortForwardRule(9000, 9000).serialize() in result)
+        assert("garbage" !in result)
     }
 }

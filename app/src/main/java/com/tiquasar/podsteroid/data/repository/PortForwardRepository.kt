@@ -87,12 +87,10 @@ internal fun portForwardTableIsFull(
     newRule: PortForwardRule,
     max: Int = MAX_PORT_FORWARD_RULES,
 ): Boolean {
-    if (current.size < max) return false
-    return current.none { serialized ->
-        val existing = PortForwardRule.deserialize(serialized)
-        existing != null &&
-            existing.hostPort == newRule.hostPort &&
-            existing.protocol == newRule.protocol
+    val valid = current.mapNotNull { PortForwardRule.deserialize(it) }
+    if (valid.size < max) return false
+    return valid.none {
+        it.hostPort == newRule.hostPort && it.protocol == newRule.protocol
     }
 }
 
@@ -103,9 +101,10 @@ internal fun deduplicatePortForwards(
     val filtered = current.filterTo(mutableSetOf()) { serialized ->
         val existing = PortForwardRule.deserialize(serialized)
         // Keep entries that differ in either hostPort or protocol.
-        existing == null ||
-            existing.hostPort != newRule.hostPort ||
-            existing.protocol != newRule.protocol
+        // Drop malformed entries so they cannot accumulate invisibly in storage.
+        existing != null &&
+            (existing.hostPort != newRule.hostPort ||
+                existing.protocol != newRule.protocol)
     }
     filtered.add(newRule.serialize())
     return filtered
