@@ -9,6 +9,7 @@ package com.tiquasar.podsteroid.data.repository
 
 import android.os.Environment
 import android.util.Log
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -37,6 +38,8 @@ class ContainerStatsRepository @Inject constructor(
                     val parsed = text.toIntOrNull() ?: return@withContext null
                     settingsRepository.setLastContainerCount(parsed)
                     parsed
+                } catch (e: CancellationException) {
+                    throw e
                 } catch (e: Exception) {
                     Log.w("ContainerStatsRepository", "Failed to read container count from $file: ${e.message}")
                     return@withContext null
