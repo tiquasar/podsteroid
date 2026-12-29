@@ -215,9 +215,9 @@ public class TextSelectionHandleView extends View {
         mLastTime = millis;
 
         final TerminalView hostView = terminalView;
-        final int left = hostView.getLeft();
+        final int left = 0;
         final int right = hostView.getWidth();
-        final int top = hostView.getTop();
+        final int top = 0;
         final int bottom = hostView.getHeight();
 
         if (mTempRect == null) {
