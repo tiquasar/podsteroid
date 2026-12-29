@@ -347,6 +347,14 @@ public class TextSelectionCursorController implements CursorController {
     public void decrementYTextSelectionCursors(int decrement) {
         mSelY1 -= decrement;
         mSelY2 -= decrement;
+
+        if (terminalView.mEmulator == null) return;
+        TerminalBuffer screen = terminalView.mEmulator.getScreen();
+        final int scrollRows = screen.getActiveRows() - terminalView.mEmulator.mRows;
+        if (mSelY1 < -scrollRows) mSelY1 = -scrollRows;
+        if (mSelY2 < -scrollRows) mSelY2 = -scrollRows;
+        if (mSelY1 > terminalView.mEmulator.mRows - 1) mSelY1 = terminalView.mEmulator.mRows - 1;
+        if (mSelY2 > terminalView.mEmulator.mRows - 1) mSelY2 = terminalView.mEmulator.mRows - 1;
     }
 
     public boolean onTouchEvent(MotionEvent event) {
