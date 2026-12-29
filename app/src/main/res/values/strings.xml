@@ -59,6 +59,7 @@
     <string name="observability_logs">Container logs (follow)</string>
     <string name="observability_images">Images</string>
     <string name="observability_copied">Command copied</string>
+    <string name="observability_copy_failed">Could not copy command</string>
 
     <!-- VM Status -->
     <string name="vm_status">VM Status</string>

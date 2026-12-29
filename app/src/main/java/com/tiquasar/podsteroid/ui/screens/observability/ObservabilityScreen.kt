@@ -110,6 +110,8 @@ private fun CommandBlock(label: String, command: String) {
             onClick = {
                 if (copy(context, command)) {
                     Toast.makeText(context, context.getString(R.string.observability_copied), Toast.LENGTH_SHORT).show()
+                } else {
+                    Toast.makeText(context, context.getString(R.string.observability_copy_failed), Toast.LENGTH_SHORT).show()
                 }
             },
             modifier = Modifier.fillMaxWidth(),
