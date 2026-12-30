@@ -126,9 +126,9 @@ fun RemoteVmCreateDialog(
                         RemoteVmSpec(
                             name = name.trim().ifEmpty { "vm" },
                             guestDistro = guestDistro,
-                            vcpus = vcpusText.toIntOrNull()?.coerceAtLeast(1) ?: 2,
-                            memMb = memMbText.toIntOrNull()?.coerceAtLeast(256) ?: 2048,
-                            diskGb = diskGbText.toIntOrNull()?.coerceAtLeast(1) ?: 20,
+                            vcpus = vcpusText.toIntOrNull()?.coerceIn(1, 256) ?: 2,
+                            memMb = memMbText.toIntOrNull()?.coerceIn(256, 1_048_576) ?: 2048,
+                            diskGb = diskGbText.toIntOrNull()?.coerceIn(1, 65_536) ?: 20,
                             sshEnabled = ssh,
                             containerRuntime = runtime,
                             tailscaleEnabled = tailscale,
