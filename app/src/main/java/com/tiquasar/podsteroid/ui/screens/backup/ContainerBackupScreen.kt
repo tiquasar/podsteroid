@@ -114,13 +114,14 @@ fun ContainerBackupScreen(
                     label = { Text(stringResource(R.string.container_backup_container_name)) },
                     singleLine = true,
                 )
+                fun showCopyResult(copied: Boolean) {
+                    val messageRes = if (copied) R.string.container_backup_copied else R.string.observability_copy_failed
+                    Toast.makeText(context, context.getString(messageRes), Toast.LENGTH_SHORT).show()
+                }
+
                 PodsteroidPrimaryButton(
                     text = stringResource(R.string.container_backup_copy_export),
-                    onClick = {
-                        if (viewModel.copyExportCommand()) {
-                            Toast.makeText(context, context.getString(R.string.container_backup_copied), Toast.LENGTH_SHORT).show()
-                        }
-                    },
+                    onClick = { showCopyResult(viewModel.copyExportCommand()) },
                     enabled = ui.containerName.isNotBlank(),
                 )
 
@@ -135,11 +136,7 @@ fun ContainerBackupScreen(
                 )
                 PodsteroidGhostButton(
                     text = stringResource(R.string.container_backup_copy_save),
-                    onClick = {
-                        if (viewModel.copySaveCommand()) {
-                            Toast.makeText(context, context.getString(R.string.container_backup_copied), Toast.LENGTH_SHORT).show()
-                        }
-                    },
+                    onClick = { showCopyResult(viewModel.copySaveCommand()) },
                     enabled = ui.imageRef.isNotBlank(),
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -147,20 +144,12 @@ fun ContainerBackupScreen(
                 PodsteroidSectionLabel(stringResource(R.string.container_backup_tools))
                 PodsteroidGhostButton(
                     text = stringResource(R.string.container_backup_copy_list),
-                    onClick = {
-                        if (viewModel.copyListCommand()) {
-                            Toast.makeText(context, context.getString(R.string.container_backup_copied), Toast.LENGTH_SHORT).show()
-                        }
-                    },
+                    onClick = { showCopyResult(viewModel.copyListCommand()) },
                     modifier = Modifier.fillMaxWidth(),
                 )
                 PodsteroidGhostButton(
                     text = stringResource(R.string.container_backup_copy_all),
-                    onClick = {
-                        if (viewModel.copyAllCommand()) {
-                            Toast.makeText(context, context.getString(R.string.container_backup_copied), Toast.LENGTH_SHORT).show()
-                        }
-                    },
+                    onClick = { showCopyResult(viewModel.copyAllCommand()) },
                     modifier = Modifier.fillMaxWidth(),
                 )
 
