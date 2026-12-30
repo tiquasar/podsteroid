@@ -101,7 +101,11 @@ class ContainerBackupRepository @Inject constructor() {
         return "if command -v podsteroid-backup >/dev/null 2>&1; then podsteroid-backup save $q; else mkdir -p $root && podman save $q -o $root/\$(echo $q | tr -cd 'A-Za-z0-9._-')-\$(date +%Y%m%d-%H%M%S).tar; fi"
     }
 
-    fun listCommand(): String = "podsteroid-backup list"
+    fun listCommand(): String {
+        val root = guestBackupPathLabel()
+        return "if command -v podsteroid-backup >/dev/null 2>&1; then podsteroid-backup list; else " +
+            "ls -lh $root 2>/dev/null || echo \"No backups found in $root\"; fi"
+    }
 
     fun fallbackExportCommand(containerName: String): String {
         val q = ShellQuote.quote(containerName.trim())
