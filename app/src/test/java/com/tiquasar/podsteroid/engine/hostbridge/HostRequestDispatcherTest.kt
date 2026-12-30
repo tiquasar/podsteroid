@@ -156,6 +156,19 @@ class HostRequestDispatcherTest {
         assertEquals(listOf(PortForwardRule(8080, 80, "tcp")), rules)
     }
 
+    @Test fun fwdRemoveRejectsPrivilegedPort() = runBlocking {
+        val rules = mutableListOf(PortForwardRule(8080, 80, "tcp"))
+        val d = dispatcher(rules = rules)
+
+        val resp = d.handle("FWD-REMOVE 80 tcp")
+        assertTrue(resp.startsWith("ERR "))
+        assertEquals(
+            "host port must be >= 1024 (Android apps can't bind privileged ports)",
+            HostProtocol.dec(resp.removePrefix("ERR "))
+        )
+        assertEquals(listOf(PortForwardRule(8080, 80, "tcp")), rules)
+    }
+
     @Test fun fwdListReturnsBase64Table() = runBlocking {
         val rules = mutableListOf(PortForwardRule(8080, 80, "tcp"), PortForwardRule(9000, 90, "udp"))
         val resp = dispatcher(rules = rules).handle("FWD-LIST")
