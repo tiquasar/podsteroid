@@ -104,6 +104,9 @@ class HostRequestDispatcher(
         // falling through to a misleading "no such forward" for a rule that could
         // never have been added in the first place.
         if (host !in 1..65535) return HostProtocol.err("port out of range")
+        // Same as FWD-ADD: privileged host ports can never be bound by the app, so a
+        // removal request for one is malformed rather than a missing rule.
+        if (host < 1024) return HostProtocol.err("host port must be >= 1024 (Android apps can't bind privileged ports)")
         if (proto !in validProtocols) return HostProtocol.err("bad protocol")
         val existing = listForwards().firstOrNull { it.hostPort == host && it.protocol == proto }
             ?: return HostProtocol.err("no such forward")
