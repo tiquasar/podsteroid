@@ -234,9 +234,13 @@ public class TextSelectionHandleView extends View {
             return;
         }
 
-        if (posX - mHandleWidth < clip.left) {
+        final int[] coords = mTempCoords;
+        hostView.getLocationInWindow(coords);
+        final int windowPosX = coords[0] + posX;
+
+        if (windowPosX - mHandleWidth < clip.left) {
             changeOrientation(RIGHT);
-        } else if (posX + mHandleWidth > clip.right) {
+        } else if (windowPosX + mHandleWidth > clip.right) {
             changeOrientation(LEFT);
         } else {
             changeOrientation(mInitialOrientation);
