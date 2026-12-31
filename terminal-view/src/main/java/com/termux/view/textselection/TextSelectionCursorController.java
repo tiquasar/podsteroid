@@ -331,12 +331,13 @@ public class TextSelectionCursorController implements CursorController {
                     wc = WcWidth.width(ch1);
                 }
 
+                if (wc <= 0) {
+                    continue;
+                }
+
                 final int cend = col + wc;
                 if (cx > col && cx < cend) {
                     return cend;
-                }
-                if (cend == col) {
-                    return col;
                 }
                 col = cend;
             }
