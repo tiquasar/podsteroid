@@ -37,6 +37,7 @@ import com.tiquasar.podsteroid.remote.RemoteServerManager
 import com.tiquasar.podsteroid.remote.RemoteVm
 import com.tiquasar.podsteroid.remote.SshClient
 import com.tiquasar.podsteroid.ui.theme.PodsteroidTokens
+import kotlinx.coroutines.CancellationException
 import java.util.concurrent.atomic.AtomicLong
 
 /** One captured chunk. The id gives LazyColumn a stable key (chunks repeat). */
@@ -95,6 +96,7 @@ fun RemoteTerminalDialog(
             session = it
             connecting = false
         }.onFailure {
+            if (it is CancellationException) throw it
             error = it.message
             connecting = false
         }
