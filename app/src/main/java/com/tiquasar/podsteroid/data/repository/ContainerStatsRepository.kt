@@ -32,20 +32,25 @@ class ContainerStatsRepository @Inject constructor(
         val downloads = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
         val file = if (downloads != null && downloads.exists()) statsFile() else null
         return withContext(Dispatchers.IO) {
+            suspend fun cached(): Int? = settingsRepository.getLastContainerCount()
             if (file != null && file.exists() && file.isFile) {
                 try {
                     val text = file.readText().trim()
-                    val parsed = text.toIntOrNull() ?: return@withContext null
+                    val parsed = text.toIntOrNull()
+                    if (parsed == null || parsed < 0) {
+                        Log.w("ContainerStatsRepository", "Invalid container count in $file: '$text'")
+                        return@withContext cached()
+                    }
                     settingsRepository.setLastContainerCount(parsed)
                     parsed
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
                     Log.w("ContainerStatsRepository", "Failed to read container count from $file: ${e.message}")
-                    return@withContext null
+                    return@withContext cached()
                 }
             } else {
-                settingsRepository.getLastContainerCount()
+                cached()
             }
         }
     }
