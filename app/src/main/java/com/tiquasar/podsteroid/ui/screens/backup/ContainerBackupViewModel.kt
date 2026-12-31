@@ -15,6 +15,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -50,6 +51,7 @@ class ContainerBackupViewModel @Inject constructor(
     private val _containerName = MutableStateFlow("")
     private val _imageRef = MutableStateFlow("")
     private val _backupFiles = MutableStateFlow<List<ContainerBackupFile>>(emptyList())
+    private var refreshJob: Job? = null
 
     val uiState: StateFlow<ContainerBackupUiState> = combine(
         vmState,
@@ -76,7 +78,8 @@ class ContainerBackupViewModel @Inject constructor(
         // Listing Downloads/Podsteroid/backups walks the directory and stats every
         // archive. That is disk I/O, so keep it off the main thread — init and the
         // screen's Refresh button both call this on the UI thread.
-        viewModelScope.launch {
+        refreshJob?.cancel()
+        refreshJob = viewModelScope.launch {
             try {
                 _backupFiles.value = withContext(Dispatchers.IO) { repository.listBackupFiles() }
             } catch (e: CancellationException) {
