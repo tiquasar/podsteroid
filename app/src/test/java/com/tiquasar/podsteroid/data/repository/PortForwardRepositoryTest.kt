@@ -79,6 +79,11 @@ class PortForwardRepositoryTest {
     }
 
     @Test
+    fun `deserialize rejects negative guest port`() {
+        assertNull(PortForwardRule.deserialize("tcp:80:-1"))
+    }
+
+    @Test
     fun `deserialize allows boundary port 1`() {
         assertNotNull(PortForwardRule.deserialize("tcp:1:1"))
     }
