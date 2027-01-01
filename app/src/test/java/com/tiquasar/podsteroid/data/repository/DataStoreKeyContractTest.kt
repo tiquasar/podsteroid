@@ -6,9 +6,11 @@
  */
 package com.tiquasar.podsteroid.data.repository
 
+import androidx.datastore.preferences.core.Preferences
 import com.tiquasar.podsteroid.remote.RemoteServerRepository
 import com.tiquasar.podsteroid.remote.RemoteVmRepository
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -105,5 +107,44 @@ class DataStoreKeyContractTest {
             names.size,
             names.toSet().size,
         )
+    }
+
+    @Test
+    fun `contract covers every settings repository key`() {
+        val keyNames = linkedSetOf<String>()
+        val companion = SettingsRepository.Companion
+        // Kotlin companion vals may be emitted as Companion instance fields or as
+        // static fields on the outer class depending on compiler details/annotations.
+        val candidates = SettingsRepository.Companion::class.java.declaredFields.map { it to companion as Any? } +
+            SettingsRepository::class.java.declaredFields.map { field ->
+                val owner = if (java.lang.reflect.Modifier.isStatic(field.modifiers)) null else companion
+                field to owner
+            }
+        for ((field, owner) in candidates) {
+            if (!field.name.startsWith("KEY_")) continue
+            val value = runCatching {
+                field.isAccessible = true
+                field.get(owner)
+            }.getOrNull()
+            if (value is Preferences.Key<*>) keyNames += value.name
+        }
+        if (keyNames.isEmpty()) {
+            for (method in SettingsRepository.Companion::class.java.declaredMethods) {
+                if (!method.name.startsWith("getKEY_") || method.parameterCount != 0) continue
+                val value = runCatching {
+                    method.isAccessible = true
+                    method.invoke(companion)
+                }.getOrNull()
+                if (value is Preferences.Key<*>) keyNames += value.name
+            }
+        }
+        assertTrue(
+            "Reflection did not find any SettingsRepository keys; the completeness check is not running",
+            keyNames.isNotEmpty(),
+        )
+
+        val contracted = contract.map { it.first }.toSet()
+        val missing = keyNames.filter { it !in contracted }.sorted()
+        assertEquals("SettingsRepository key missing from contract: $missing", emptyList<String>(), missing)
     }
 }
