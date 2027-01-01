@@ -31,6 +31,7 @@ class ContainerBackupRepository @Inject constructor() {
 
     fun backupDirectory(): File {
         val downloads = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
+            ?: Environment.getExternalStorageDirectory()
         return File(downloads, BACKUP_SUBDIR)
     }
 
@@ -40,8 +41,8 @@ class ContainerBackupRepository @Inject constructor() {
 
     fun isDownloadsReachable(): Boolean {
         val downloads = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
-        if (downloads == null) return false
-        val dir = backupDirectory()
+            ?: return false
+        val dir = File(downloads, BACKUP_SUBDIR)
         // Create Downloads/Podsteroid/backups if absent: the app holds All-files
         // access whenever Downloads sharing is on, so a successful mkdirs both
         // confirms reachability and gives the guest an existing target under the
