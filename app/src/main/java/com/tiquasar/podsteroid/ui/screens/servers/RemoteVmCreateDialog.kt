@@ -74,9 +74,9 @@ fun RemoteVmCreateDialog(
                         FilterChip(selected = guestDistro == value, onClick = { guestDistro = value }, label = { Text(label) })
                     }
                 }
-                OutlinedTextField(value = vcpusText, onValueChange = { vcpusText = it.filter { c -> c.isDigit() } }, label = { Text("vCPUs") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(value = memMbText, onValueChange = { memMbText = it.filter { c -> c.isDigit() } }, label = { Text("Memory (MB)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(value = diskGbText, onValueChange = { diskGbText = it.filter { c -> c.isDigit() } }, label = { Text("Disk (GB)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = vcpusText, onValueChange = { vcpusText = it.filter { c -> c.isDigit() }.take(3) }, label = { Text("vCPUs") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = memMbText, onValueChange = { memMbText = it.filter { c -> c.isDigit() }.take(7) }, label = { Text("Memory (MB)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = diskGbText, onValueChange = { diskGbText = it.filter { c -> c.isDigit() }.take(5) }, label = { Text("Disk (GB)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 Text("Container runtime", style = MaterialTheme.typography.bodyMedium)
                 Row(horizontalArrangement = Arrangement.spacedBy(PodsteroidTokens.Spacing.SM)) {
                     ServersViewModel.RUNTIME_OPTIONS.forEach { (value, label) ->
