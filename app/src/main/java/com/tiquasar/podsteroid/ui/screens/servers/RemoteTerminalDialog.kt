@@ -184,11 +184,14 @@ fun RemoteTerminalDialog(
         )
         Button(
             onClick = {
-                session?.send(input)
-                input = ""
+                val currentSession = session
+                if (currentSession != null && input.isNotBlank()) {
+                    currentSession.send(input)
+                    input = ""
+                }
             },
             modifier = Modifier.fillMaxWidth(),
-            // Sending to a null session silently dropped the input.
+            // Guard against a session closing between enabled check and click.
             enabled = session != null && input.isNotBlank(),
         ) { Text(stringResource(R.string.remote_terminal_send)) }
     }
