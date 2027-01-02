@@ -10,6 +10,7 @@ package com.tiquasar.podsteroid.engine.hostbridge
 
 import com.tiquasar.podsteroid.data.repository.AddRuleResult
 import com.tiquasar.podsteroid.data.repository.MAX_PORT_FORWARD_RULES
+import com.tiquasar.podsteroid.data.repository.PortForwardRepository
 import com.tiquasar.podsteroid.data.repository.PortForwardRule
 import kotlinx.coroutines.CancellationException
 
@@ -108,6 +109,7 @@ class HostRequestDispatcher(
         // removal request for one is malformed rather than a missing rule.
         if (host < 1024) return HostProtocol.err("host port must be >= 1024 (Android apps can't bind privileged ports)")
         if (proto !in validProtocols) return HostProtocol.err("bad protocol")
+        if (host in PortForwardRepository.RESERVED_HOST_PORTS) return HostProtocol.err("host port $host is reserved for the in-app desktop")
         val existing = listForwards().firstOrNull { it.hostPort == host && it.protocol == proto }
             ?: return HostProtocol.err("no such forward")
         removeForward(existing)
