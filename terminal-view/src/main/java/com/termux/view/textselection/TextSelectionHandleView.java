@@ -66,6 +66,9 @@ public class TextSelectionHandleView extends View {
     }
 
     private void initHandle() {
+        if (mHandle != null) {
+            mHandle.dismiss();
+        }
         mHandle = new PopupWindow(terminalView.getContext(), null,
             android.R.attr.textSelectHandleWindowStyle);
         mHandle.setSplitTouchEnabled(true);
